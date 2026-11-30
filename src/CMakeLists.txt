@@ -1160,6 +1160,18 @@ if (ENABLE_TESTS)
     if (TARGET ch_contrib::silk_fibers)
         target_link_libraries(unit_tests_dbms PRIVATE ch_contrib::silk_fibers)
     endif()
+
+    option(ENABLE_RMT_SIMULATION "Build the deterministic ReplicatedMergeTree simulator (rmt_sim)" OFF)
+    if (ENABLE_RMT_SIMULATION AND TARGET ch_contrib::nuraft)
+        get_target_property(rmt_simulation_libraries unit_tests_dbms LINK_LIBRARIES)
+        clickhouse_add_executable(rmt_sim EXCLUDE_FROM_ALL
+            ../tests/simulation/rmt_sim/main.cpp
+            Common/tests/gtest_global_context.cpp)
+        target_include_directories(rmt_sim SYSTEM PRIVATE
+            ../contrib/NuRaft/include ../contrib/NuRaft/include/libnuraft)
+        target_include_directories(rmt_sim PRIVATE ../tests/simulation/rmt_sim)
+        target_link_libraries(rmt_sim PRIVATE ${rmt_simulation_libraries})
+    endif()
 endif ()
 
 if (TARGET ch_contrib::jwt-cpp)
